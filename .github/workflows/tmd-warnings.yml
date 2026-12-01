@@ -10,10 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/tmd_warnings.py
-        env:
-          TMD_UID: ${{ secrets.TMD_UID }}
-          TMD_UKEY: ${{ secrets.TMD_UKEY }}
+      - run: python3 tools/tmd_warnings.py   # public TMD CAP feed, no keys (1 Dec 2026)
       - run: if [ $(( 10#$(date -u +%H) % 3 )) -eq 0 ] || [ "${{ github.event_name }}" != "schedule" ]; then python3 tools/tmd_forecast.py; fi
         env:
           TMD_TOKEN: ${{ secrets.TMD_TOKEN }}
