@@ -1,0 +1,14 @@
+{
+ "checked": "2026-12-01 14:43",
+ "source": "TMD CAP",
+ "warnings": [
+  {
+   "at": "2026-12-01 06:00",
+   "until": "2026-12-01 18:03",
+   "sev": "Severe",
+   "th": "ฝนตกหนัก (ถึง 1/12 18:03 น.)",
+   "en": "Heavy rain (until 1 Dec 18:03)",
+   "pdf": "https://www.tmd.go.th/en/forecast/daily"
+  }
+ ]
+}
