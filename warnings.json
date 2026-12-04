@@ -1,13 +1,13 @@
 {
- "checked": "2026-12-04 01:00",
+ "checked": "2026-12-04 16:35",
  "source": "TMD CAP",
  "warnings": [
   {
-   "at": "2026-12-03 16:35",
-   "until": "2026-12-04 06:00",
+   "at": "2026-12-04 05:05",
+   "until": "2026-12-04 18:00",
    "sev": "Severe",
-   "th": "ฝนตกหนัก (ถึง 4/12 06:00 น.)",
-   "en": "Heavy rain (until 4 Dec 06:00)",
+   "th": "ฝนตกหนัก (ถึง 4/12 18:00 น.)",
+   "en": "Heavy rain (until 4 Dec 18:00)",
    "pdf": "https://www.tmd.go.th/en/forecast/daily"
   }
  ]
