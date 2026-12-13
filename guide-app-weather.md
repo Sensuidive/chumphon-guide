@@ -1,0 +1,1 @@
+- 7 Dec (Michael go via Research): Lomprayah Express boat added to boat_fares.json (boat='express', Chumphon 05:45->Tao 08:15, Tao 12:30->Chumphon 15:00, 450 THB pier; label 'Express boat'), Lomprayah hotel 05:45 now arr 08:45; Je Kui Congee hidden via monitor drop. Commit 02c8b61 live.
