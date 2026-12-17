@@ -128,6 +128,7 @@ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .season{background:var(--navy);color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .season b{color:var(--yel);font-weight:800;font-size:14px;display:block}
 .season p{color:#d7e4ed;font-size:14px}
+.mch[hidden]{display:none}
 .season a{margin-left:auto;flex:none;background:var(--yel);color:var(--navy);font-weight:800;font-size:14px;padding:9px 11px;border-radius:10px;text-decoration:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gh .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gh .ch .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}.gh .ch .ic svg{width:22px;height:22px}
@@ -371,6 +372,8 @@ const ui = {
   seasonB: ['Season 2027 opens 14 Feb', 'ฤดูกาล 2570 เปิด 14 ก.พ.'],
   seasonP: ["We're closed until then. Message us to reserve your dates.", 'ตอนนี้เราปิดอยู่ ทักมาจองวันล่วงหน้าได้เลย'],
   reserve: ['Message us', 'ทักเรา'],
+  // "Message us" = choice of WhatsApp or LINE with a starter message (keeps the booking code; Michael 17 Dec)
+  msgAsk: ['Hi Sensui! I found you in the Chumphon Guide app. I have a question about diving. Can you help me? Thank you!', 'สวัสดีครับ Sensui เห็นจากแอป Chumphon Guide ครับ มีคำถามเรื่องดำน้ำ ช่วยตอบหน่อยได้ไหมครับ ขอบคุณครับ'],
   home: ['Home', 'หน้าแรก'], dive: ['Dive', 'ดำน้ำ'], explore: ['Explore', 'เที่ยว'], exploreT: ['Explore Chumphon', 'เที่ยวชุมพร'], diveT: ['Diving', 'ดำน้ำ'], yourTrip: ['Your trip', 'ทริปของคุณ'], sites: ['Dive sites', 'จุดดำน้ำ'], guide: ['Guide', 'ไกด์'], book: ['Book now', 'จองเลย'],
   wsLog: ['Whale Shark Log', 'บันทึกฉลามวาฬ'], see: ['See and Do', 'เที่ยวและกิจกรรม'], eat: ['Eat', 'กิน'], stay: ['Stay', 'ที่พัก'],
   long: ['Long Stay', 'พักระยะยาว'], useful: ['Useful', 'ข้อมูลจำเป็น'], tours: ['Tours and diving', 'ทัวร์และดำน้ำ'], getting: ['Getting here', 'การเดินทาง'],
@@ -726,7 +729,8 @@ function liveBanners() {
 }
 const bannerTile = b => '<a class="tile s bt bt-' + b.c + '" href="#' + b.href + '" onclick="bcount(\'' + b.id + '\')' + (b.w ? ';req.what=\'' + b.w + '\'' : '') + '"><span class="ic">' + svg(b.ic) + '</span><i>' + esc(T(b.k)) + '</i><b>' + esc(T(b.t)) + '</b><span>' + esc(T(b.p)) + '</span></a>';
 const banners = () => { const L = liveBanners(); return L.length ? '<div class="grid2' + (L.length === 1 ? ' one' : '') + '">' + L.map(bannerTile).join('') + '</div>' : ''; };
-const seasonBox = () => CLOSED ? '<div class="season"><div><b>' + U('seasonB') + '</b><p>' + U('seasonP') + '</p></div><a href="#book">' + U('reserve') + '</a></div>'
+const seasonBox = () => CLOSED ? '<div class="season"><div><b>' + U('seasonB') + '</b><p>' + U('seasonP') + '</p></div><a href="#" onclick="const m=this.parentNode.nextElementSibling;m.hidden=!m.hidden;return false">' + U('reserve') + '</a></div>' +
+    '<div class="row2 mch" hidden>' + chatPair('<a class="btn wa" ' + ext + ' href="' + waHref(WA, U('msgAsk')) + '">' + WA_SVG + 'WhatsApp</a>', '<a class="btn ln" ' + ext + ' href="' + lineHref(LINE_ID, U('msgAsk')) + '">' + LN_SVG + 'LINE</a>') + '</div>'
   : '<div class="season"><div><b>' + U('openB') + '</b><p>' + U('openP') + '</p></div><a href="#book">' + U('bookDive') + '</a></div>';
 const boatRow = () => '<div class="grid3">' + tile('here', 'ferry', '#138a8a', U('hereT'), U('hereSub'), 's wide') + '</div>';
 VIEWS.home = () => {
