@@ -399,7 +399,10 @@ const ui = {
   closed: ['Closed until 14 Feb 2027', 'ปิดถึง 14 ก.พ. 2570'], closedP: ['Message us to reserve your dates.', 'ทักมาจองวันล่วงหน้าได้เลย'],
   request: ['Send a booking request', 'ส่งคำขอจอง'], what: ['What would you like?', 'ต้องการจองอะไร'], from: ['From', 'วันที่เริ่ม'], to: ['To', 'ถึงวันที่'],
   people: ['People', 'จำนวนคน'], lessonLang: ['Language', 'ภาษา'], yourName: ['Your name', 'ชื่อของคุณ'], optional: ['optional', 'ไม่บังคับ'],
-  sendWA: ['Send on WhatsApp', 'ส่งทาง WhatsApp'], sendLN: ['Send on LINE', 'ส่งทาง LINE'],
+  sendWA: ['Send on WhatsApp', 'ส่งทาง WhatsApp'],
+  wkPick: ['Choose your weekend', 'เลือกวันหยุดสุดสัปดาห์'], wkOther: ['Other dates', 'วันอื่น'], wkLong: ['Long weekend', 'หยุดยาว'], wkSuper: ['Super long weekend', 'หยุดยาวพิเศษ'],
+  wkDays: ['days', 'วัน'], wkOff: ['take', 'ลา'], wkOffD: ['day off', 'วัน'], wkOffDs: ['days off', 'วัน'], wkN2: ['2 nights, 5 dives', '2 คืน ดำน้ำ 5 ไดฟ์'], wkN3: ['3 nights, 6 dives', '3 คืน ดำน้ำ 6 ไดฟ์'],
+  wkHol: ['★ = Thai long weekend. Book these early.', '★ = วันหยุดยาว จองล่วงหน้าเลย'], sendLN: ['Send on LINE', 'ส่งทาง LINE'],
   reqNote: ['This opens a chat with the message written for you. We reply to confirm dates and price.', 'ระบบจะเปิดแชทพร้อมข้อความให้ เราจะตอบกลับเพื่อยืนยันวันและราคา'],
   prices: ['Prices per person', 'ราคาต่อท่าน'], thb: ['THB', 'บาท'], keep: ['Keep learning', 'เรียนต่อ'], copy: ['Copy', 'คัดลอก'], copied: ['Copied', 'คัดลอกแล้ว'],
   tourSub: ['Two routes · morning or afternoon', 'สองเส้นทาง · รอบเช้าหรือรอบบ่าย'],
@@ -918,7 +921,49 @@ function ebPatch() {
   w.price = { en: 'from 11,900', th: 'เริ่ม 11,900' };
   w.desc = { en: 'Early-bird: 2 nights, 5 dives 11,900 if you book by 31 Jan 2027 (then 12,900). ' + w.desc.en, th: 'ราคาจองล่วงหน้า: 2 คืน 5 ไดฟ์ 11,900 เมื่อจองภายใน 31 ม.ค. 2570 (หลังจากนั้น 12,900) ' + w.desc.th };
 }
-const courseCard = c => '<div class="price" style="--c:' + c.col + '"><div class="l"><b>' + esc(T(c.name)) + '</b><span class="v">' + T(c.price) + ' <small>' + U('thb') + '</small></span></div><span>' + esc(T(c.desc)) + '</span>' +
+// Weekend Packages: pick an upcoming weekend (Michael 17 Dec 2026). Season 14 Feb - 14 Oct 2027.
+// Thai 2027 holidays from the Bank of Thailand list (announcement 37/2569); extra government days are set later by the Cabinet.
+// [first day off, last day off, leave days needed (Mon-Fri workers), EN, TH]; holiday breaks get the 3-night package
+const WK_E = '2027-10-14';
+const HOLS = [
+  ['2027-02-20', '2027-02-22', 0, 'Makha Bucha', 'มาฆบูชา'],
+  ['2027-04-03', '2027-04-06', 1, 'Chakri Day', 'วันจักรี'],
+  ['2027-04-10', '2027-04-18', 2, 'Songkran', 'สงกรานต์'],
+  ['2027-05-01', '2027-05-04', 0, 'Labour Day + Coronation Day', 'วันแรงงาน + วันฉัตรมงคล'],
+  ['2027-05-20', '2027-05-23', 1, 'Visakha Bucha', 'วิสาขบูชา'],
+  ['2027-06-03', '2027-06-06', 1, "Queen's Birthday", 'วันเฉลิมฯ พระราชินี'],
+  ['2027-07-17', '2027-07-19', 0, 'Asanha Bucha', 'อาสาฬหบูชา'],
+  ['2027-07-28', '2027-08-01', 2, "King's Birthday", 'วันเฉลิมฯ ร.10'],
+  ['2027-08-12', '2027-08-15', 1, "Mother's Day", 'วันแม่'],
+];
+const addD = (v, n) => { const t = new Date(v + 'T12:00'); t.setDate(t.getDate() + n); return iso(t.getFullYear(), t.getMonth(), t.getDate()); };
+let WKS = null;
+function wkList() {
+  if (WKS) return WKS;
+  const out = HOLS.map(h => ({ id: h[0], from: h[0], to: h[1], days: Math.round((new Date(h[1] + 'T12:00') - new Date(h[0] + 'T12:00')) / 864e5) + 1, off: h[2], en: h[3], th: h[4] }));
+  for (let f = '2027-02-19'; addD(f, 2) <= WK_E; f = addD(f, 7)) {
+    const sun = addD(f, 2), sat = addD(f, 1);
+    if (!HOLS.some(h => !(sun < h[0] || sat > h[1]))) out.push({ id: f, from: f, to: sun });
+  }
+  const today = bkkIso();
+  return WKS = out.filter(w => w.from > today).sort((a, b) => a.from < b.from ? -1 : 1);
+}
+const wkOf = id => wkList().find(w => w.id === id);
+const wkLabel = w => (w.en ? '★ ' : '') + niceDate(w.from) + ' – ' + niceDate(w.to) + (w.en ? ' · ' + (lang === 'th' ? w.th : w.en) : '');
+function wkInfo(w) {
+  if (!w) return '';
+  if (!w.en) return U('wkN2') + ' · ' + thb(ebOn() ? 11900 : 12900);
+  return (w.days >= 4 ? U('wkSuper') : U('wkLong')) + ' ' + w.days + ' ' + U('wkDays') + (w.off ? ' (' + U('wkOff') + ' ' + w.off + ' ' + (w.off > 1 ? U('wkOffDs') : U('wkOffD')) + ')' : '') + ' · ' + U('wkN3') + ' · ' + thb(14900);
+}
+const wkSelect = (id, on) => '<select id="' + id + '" aria-label="' + U('wkPick') + '" onchange="' + on + '"><option value="">' + U('wkPick') + '</option>' +
+  wkList().map(w => '<option value="' + w.id + '"' + (w.id === req.wk ? ' selected' : '') + '>' + esc(wkLabel(w)) + '</option>').join('') + '</select>';
+const wkMsg = () => { const w = wkOf(req.wk); return U('msgHi') + ' ' + T(ALLC().find(c => c.id === 'weekend').name) + (w ? ', ' + wkLabel(w).replace('★ ', '') + ' (' + (w.en ? U('wkN3') : U('wkN2')) + ')' : ''); };
+function wkCardPick(v) { req.wk = v; const e = document.getElementById('wk_info'); if (e) e.textContent = wkInfo(wkOf(v)); }
+const wkCard = () => '<div class="fld" style="margin-top:8px">' + wkSelect('wk_card', 'wkCardPick(this.value)') + '<span id="wk_info" style="color:var(--gold);font-weight:800">' + wkInfo(wkOf(req.wk)) + '</span><span style="font-size:13px">' + U('wkHol') + '</span></div>';
+const courseCard = c => c.id === 'weekend' ? '<div class="price" style="--c:' + c.col + '"><div class="l"><b>' + esc(T(c.name)) + '</b><span class="v">' + T(c.price) + ' <small>' + U('thb') + '</small></span></div><span>' + esc(T(c.desc)) + '</span>' + wkCard() +
+  '<div class="acts" style="margin-top:6px"><a class="call" href="#book" onclick="req.what=\'weekend\'">' + U('bookThis') + '</a>' + chatPair('<a class="wa" ' + ext + ' href="#" onclick="this.href=waHref(WA,wkMsg())">WhatsApp</a>', '<a class="ln" ' + ext + ' href="#" onclick="this.href=lineHref(LINE_ID,wkMsg())">LINE</a>') + '</div></div>'
+  : courseCard0(c);
+const courseCard0 = c => '<div class="price\" style="--c:' + c.col + '"><div class="l"><b>' + esc(T(c.name)) + '</b><span class="v">' + T(c.price) + ' <small>' + U('thb') + '</small></span></div><span>' + esc(T(c.desc)) + '</span>' +
   '<div class="acts" style="margin-top:6px"><a class="call" href="#book" onclick="req.what=\'' + c.id + '\'">' + U('bookThis') + '</a>' + chatPair('<a class="wa" ' + ext + ' href="' + waHref(WA, U('msgHi') + ' ' + T(c.name).replace(/<[^>]+>/g, '')) + '">WhatsApp</a>', '<a class="ln" ' + ext + ' href="' + lineHref(LINE_ID, U('msgHi') + ' ' + T(c.name).replace(/<[^>]+>/g, '')) + '">LINE</a>') + '</div></div>';
 let cg = '';
 VIEWS.courses = g => {
@@ -1304,7 +1349,7 @@ VIEWS.turtles = () => {
     '<a class="btn y" href="#report-turtle">' + svg('camera') + U('report') + '</a>';
 };
 
-let req = { what: 'dsd', from: '', to: '', n: 1, lg: 'English', name: '' };
+let req = { what: 'dsd', from: '', to: '', n: 1, lg: 'English', name: '', wk: '' };
 // Follow us + Find us + footer: end of Book now, and its own page #findus (every "Find the dive shop" row opens it; Michael 25 Oct)
 const contactEnd = () => '<h3>' + U('follow') + '</h3>' + socRow() + findUs() +
     '<div class="foot"><span><a ' + ext + ' href="https://sensuidive.com">sensuidive.com</a> · <a href="mailto:info@sensuidive.com">info@sensuidive.com</a></span><span>PADI Dive Center no. 27540 · TAT licence 44/00186</span><span>' + U('privacy') + '</span><span style="font-style:italic;font-weight:700">Go with the flow, Dance with the sea™</span><span>© 2026 Sensui Diving Specialist Co., Ltd. All rights reserved.</span></div>';
@@ -1321,7 +1366,8 @@ VIEWS.book = () => {
     '<form class="form card" onsubmit="event.preventDefault()"><h2>' + U('request') + '</h2>' +
     '<div class="fld"><label for="r_what">' + U('what') + '</label><select id="r_what" onchange="req.what=this.value;render()">' + opts.map((o, k) => '<option value="' + o[0] + '"' + (o[0] === req.what ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></div>' +
     '<label class="chk"><input type="checkbox" id="r_nod"' + (req.nod ? ' checked' : '') + ' onchange="req.nod=this.checked;render()"> ' + U('noDates') + '</label>' +
-    (req.nod ? '' : '<div class="fr2"><div class="fld"><label for="r_from">' + U('from') + '</label>' + dateBtn('r_from', 'req.from') + '</div><div class="fld"><label for="r_to">' + U('to') + ' <small>(' + U('opt') + ')</small></label>' + dateBtn('r_to', 'req.to') + '</div></div>' + calPanel(['req.from', 'req.to'])) +
+    (req.nod ? '' : req.what === 'weekend' && req.wk !== 'other' ? '<div class="fld"><label for="r_wk">' + U('wkPick') + '</label>' + wkSelect('r_wk', 'req.wk=this.value;render()').replace('</select>', '<option value="other">' + U('wkOther') + '</option></select>') + '<span class="msg" style="color:var(--gold)">' + wkInfo(wkOf(req.wk)) + '</span></div>' :
+    '<div class="fr2"><div class="fld"><label for="r_from">' + U('from') + '</label>' + dateBtn('r_from', 'req.from') + '</div><div class="fld"><label for="r_to">' + U('to') + ' <small>(' + U('opt') + ')</small></label>' + dateBtn('r_to', 'req.to') + '</div></div>' + calPanel(['req.from', 'req.to'])) +
     '<div class="fr2"><div class="fld"><label for="r_n">' + U('people') + '</label><input id="r_n" type="number" min="' + (tour ? 2 : 1) + '" max="30" value="' + req.n + '" onchange="req.n=Math.max(+this.min,+this.value||1);this.value=req.n;req.nt=true;render()"></div><div class="fld"><label for="r_lg">' + U('lessonLang') + '</label><select id="r_lg" onchange="req.lg=this.value">' + lgs.map(l => '<option' + (l === req.lg ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div></div>' +
     '<div class="fld"><label for="r_name">' + U('yourName') + '</label><input id="r_name" type="text" required value="' + esc(req.name) + '" oninput="req.name=this.value;document.getElementById(\'r_err\').hidden=true" autocomplete="name"><span class="msg" id="r_err" hidden>' + U('needName') + '</span></div>' +
     '<div class="tot">' + reqPriceLine() + '</div>' +
@@ -1341,6 +1387,7 @@ function reqOpts() {
 // price per person for the picked service (first number of the listed price); null = we reply with the price
 function reqPP() {
   if (/^tour/.test(req.what)) return req.n >= 3 ? DATA.tour.price3 : DATA.tour.price2;
+  if (req.what === 'weekend' && wkOf(req.wk) && wkOf(req.wk).en) return 14900;
   if (req.what === 'weekend' && ebOn()) return 11900;
   const c = ALLC().find(x => x.id === req.what); if (!c) return null;
   const m = String(T(c.price)).match(/\d[\d,]*/); return m ? +m[0].replace(/,/g, '') : null;
@@ -1351,7 +1398,8 @@ function reqPriceLine() {
 }
 function reqText() {
   const opts = Object.fromEntries(reqOpts());
-  const dates = req.nod ? '' : [req.from, req.to].filter(Boolean).map(fmtDate).join(' - ');
+  const w = req.what === 'weekend' && wkOf(req.wk);
+  const dates = req.nod ? '' : w ? wkLabel(w).replace('★ ', '') + ' (' + (w.en ? U('wkN3') : U('wkN2')) + ')' : [req.from, req.to].filter(Boolean).map(fmtDate).join(' - ');
   return U('msgHi') + ' ' + opts[req.what] + ', ' + req.n + ' ' + U('msgPeople') + (req.nod ? ', ' + U('msgNoDates') : dates ? ', ' + U('msgDates') + ' ' + dates : '') + ', ' + U('msgLang') + ' ' + req.lg + '. ' + U('msgName') + ': ' + req.name.trim();
 }
 function sendReq(a, k) {
