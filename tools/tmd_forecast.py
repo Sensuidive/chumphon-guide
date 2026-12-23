@@ -19,9 +19,10 @@ def main():
     seaH = get('hourly', *SEA, 'ws10m,wd10m', date=today, hour=0, duration=48)
     days = []
     for t, x in daily:
-        d = t[:10]; h = [v for k, v in seaH if k[:10] == d and 8 <= int(k[11:13]) <= 14]
-        ws = [v['ws10m'] * 3.6 for v in h] or [seaD.get(t, {}).get('ws10m', 0) * 3.6]
-        wd = (h[len(h) // 2]['wd10m'] if h else seaD.get(t, {}).get('wd10m', 0))
+        if any(x.get(k) is None for k in ('tc_max', 'tc_min', 'rain', 'cond')): continue   # TMD sometimes sends empty values (23 Dec 2026)
+        d = t[:10]; h = [v for k, v in seaH if k[:10] == d and 8 <= int(k[11:13]) <= 14 and v.get('ws10m') is not None and v.get('wd10m') is not None]
+        ws = [v['ws10m'] * 3.6 for v in h] or [(seaD.get(t, {}).get('ws10m') or 0) * 3.6]
+        wd = (h[len(h) // 2]['wd10m'] if h else (seaD.get(t, {}).get('wd10m') or 0))
         days.append(dict(d=d, hi=round(x['tc_max']), lo=round(x['tc_min']), rain=round(x['rain'], 1), cond=int(x['cond']),
                          wlo=round(min(ws)), whi=round(max(ws)), wd=round(wd)))
     if not days: raise ValueError('no forecast days')
