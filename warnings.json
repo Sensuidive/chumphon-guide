@@ -1,5 +1,14 @@
 {
- "checked": "2026-12-14 06:41",
- "source": "TMD CAP",
- "warnings": []
+ "checked": "2026-12-24 09:22",
+ "source": "TMD CAP + storm bulletins",
+ "warnings": [
+  {
+   "at": "2026-12-27 00:00",
+   "until": "2026-12-30 23:59",
+   "sev": "Severe",
+   "th": "อากาศหนาวเย็นบริเวณประเทศไทยตอนบน และคลื่นลมแรงบริเวณอ่าวไทย (27-30/12)",
+   "en": "Strong winds and high waves, Gulf of Thailand (27-30 Dec)",
+   "pdf": "https://www.tmd.go.th/warning-and-events/warning-storm"
+  }
+ ]
 }
