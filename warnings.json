@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-27 21:24",
+ "checked": "2026-12-28 06:41",
  "source": "TMD CAP + storm bulletins",
  "warnings": [
   {
@@ -9,14 +9,6 @@
    "th": "ฝนตกหนัก (ถึง 28/12 08:00 น.)",
    "en": "Heavy rain (until 28 Dec 08:00)",
    "pdf": "https://www.tmd.go.th/en/forecast/daily"
-  },
-  {
-   "at": "2026-12-26 00:00",
-   "until": "2026-12-29 23:59",
-   "sev": "Severe",
-   "th": "อากาศหนาวเย็นบริเวณประเทศไทยตอนบน และคลื่นลมแรงบริเวณอ่าวไทย (26-29/12)",
-   "en": "Strong winds and high waves, Gulf of Thailand (26-29 Dec)",
-   "pdf": "https://www.tmd.go.th/warning-and-events/warning-storm"
   }
  ]
 }
