@@ -39,26 +39,30 @@ for it in rss.iter('item'):
 # 24 Dec 2026: storm/wave bulletins (e.g. "คลื่นลมแรงบริเวณอ่าวไทย ... ฉบับที่ 1") are NOT in the CAP feed, only in storm-tracking.
 # Keep bulletins whose title names the Gulf/Chumphon/south and carries an effect window "(มีผลกระทบในช่วงวันที่ 27-30 ธันวาคม 2569)".
 MTH = {m: i + 1 for i, m in enumerate('มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split())}
+UNTIL = re.compile(r'จนถึงวันที่\s*(\d{1,2})\s*([ก-๙]+)\s*(\d{4})')
 WIN = re.compile(r'วันที่\s*(\d{1,2})(?:\s*([ก-๙]+))?\s*(?:\d{4})?\s*[-–]\s*(\d{1,2})\s*([ก-๙]+)\s*(\d{4})')
 try:
     st = ET.fromstring(get('https://www.tmd.go.th/api/xml/storm-tracking')); series = set()
     for it in st.iter('item'):
         title = ' '.join((it.findtext('title') or '').split())
         if not re.search(r'อ่าวไทย|ชุมพร|ภาคใต้', title): continue
-        m = WIN.search(title)
-        if not m or m.group(4) not in MTH: continue
-        y = int(m.group(5)) - 543; m2 = MTH[m.group(4)]; m1 = MTH.get(m.group(2), m2)
-        d1 = datetime(y - (1 if m1 > m2 else 0), m1, int(m.group(1)), tzinfo=TH); d2 = datetime(y, m2, int(m.group(3)), 23, 59, tzinfo=TH)
+        m = WIN.search(title); u = UNTIL.search(title)
+        if m and m.group(4) in MTH:
+            y = int(m.group(5)) - 543; m2 = MTH[m.group(4)]; m1 = MTH.get(m.group(2), m2)
+            d1 = datetime(y - (1 if m1 > m2 else 0), m1, int(m.group(1)), tzinfo=TH); d2 = datetime(y, m2, int(m.group(3)), 23, 59, tzinfo=TH)
+        elif u and u.group(2) in MTH:   # 28 Dec 2026: later bulletins say "(มีผลกระทบจนถึงวันที่ 29 ธันวาคม 2569)"
+            d2 = datetime(int(u.group(3)) - 543, MTH[u.group(2)], int(u.group(1)), 23, 59, tzinfo=TH); d1 = min(now, d2).replace(hour=0, minute=0, second=0, microsecond=0)
+        else: continue
         if d2 <= now: continue
         ser = re.sub(r'\s*ฉบับที่.*$', '', re.sub(r'\s*\(มีผลกระทบ[^)]*\)', '', title))
         if ser in series: continue
         series.add(ser)
         what = ('Strong winds and high waves' if 'คลื่นลมแรง' in title else 'Storm' if 'พายุ' in title else 'Weather warning')
         where = 'Gulf of Thailand' if 'อ่าวไทย' in title else 'southern Thailand'
-        span = (str(d1.day) if d1.month == d2.month else d1.strftime('%-d %b')) + '-' + d2.strftime('%-d %b')
+        span = ('until ' + d2.strftime('%-d %b')) if u and not m else (str(d1.day) if d1.month == d2.month else d1.strftime('%-d %b')) + '-' + d2.strftime('%-d %b')
         out.append(dict(at=d1.strftime('%Y-%m-%d %H:%M'), until=d2.strftime('%Y-%m-%d %H:%M'), sev='Severe', th=title.split(' (มีผลกระทบ')[0] if '(มีผลกระทบ' in title else title,
                         en=what + ', ' + where + ' (' + span + ')', pdf='https://www.tmd.go.th/warning-and-events/warning-storm', kind='bulletin',
-                        th_span=str(d1.day) + '-' + str(d2.day) + '/' + str(d2.month)))
+                        th_span=('ถึง ' + str(d2.day) + '/' + str(d2.month)) if u and not m else str(d1.day) + '-' + str(d2.day) + '/' + str(d2.month)))
 except Exception as e: print('storm feed error', e)
 out.sort(key=lambda w: w['at'], reverse=True)
 for w in out:
