@@ -1,36 +1,36 @@
 {
- "at": "2027-01-01T10:43:32+07:00",
+ "at": "2027-01-01T19:34:05+07:00",
  "src": "Thai Meteorological Department (TMD) Weather Forecast API",
  "days": [
   {
    "d": "2027-01-01",
    "hi": 29,
-   "lo": 20,
+   "lo": 23,
    "rain": 0,
-   "cond": 3,
-   "wlo": 4,
-   "whi": 12,
-   "wd": 41
+   "cond": 1,
+   "wlo": 5,
+   "whi": 13,
+   "wd": 348
   },
   {
    "d": "2027-01-02",
    "hi": 30,
-   "lo": 22,
-   "rain": 1.5,
+   "lo": 21,
+   "rain": 12.7,
    "cond": 4,
-   "wlo": 17,
-   "whi": 34,
-   "wd": 55
+   "wlo": 18,
+   "whi": 25,
+   "wd": 54
   },
   {
    "d": "2027-01-03",
-   "hi": 29,
-   "lo": 22,
-   "rain": 1.5,
-   "cond": 3,
-   "wlo": 47,
-   "whi": 47,
-   "wd": 34
+   "hi": 30,
+   "lo": 23,
+   "rain": 0,
+   "cond": 4,
+   "wlo": 48,
+   "whi": 48,
+   "wd": 36
   }
  ]
 }
